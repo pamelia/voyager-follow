@@ -1,4 +1,4 @@
-APP := build/Vider Follow.app
+APP := build/Voyager Follow.app
 FLAGS := -target $(shell uname -m)-apple-macosx27.3 -warnings-as-errors
 SOURCES := $(wildcard Sources/*.swift)
 .PHONY: all test run
@@ -8,7 +8,7 @@ build/signed: $(SOURCES) Info.plist Makefile
 	mkdir -p "$(APP)/Contents/MacOS"
 	plutil -lint Info.plist
 	cp Info.plist "$(APP)/Contents/"
-	xcrun swiftc $(FLAGS) -O $(SOURCES) -o "$(APP)/Contents/MacOS/ViderFollow"
+	xcrun swiftc $(FLAGS) -O $(SOURCES) -o "$(APP)/Contents/MacOS/VoyagerFollow"
 	codesign --force --sign - "$(APP)"
 	codesign --verify --strict "$(APP)"
 	touch $@

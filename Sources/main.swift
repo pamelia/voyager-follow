@@ -2,7 +2,7 @@ import AppKit
 import OSLog
 
 final class Follow: NSObject, NSApplicationDelegate {
-    private let logger = Logger(subsystem: "local.viderfollow.app", category: "Status")
+    private let logger = Logger(subsystem: "local.voyagerfollow.app", category: "Status")
     private let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let info = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let pause = NSMenuItem(title: "Pausa", action: #selector(togglePause), keyEquivalent: "")
@@ -15,14 +15,14 @@ final class Follow: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu()
-        status.button?.image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: "Vider Follow")
+        status.button?.image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: "Voyager Follow")
         menu.addItem(info)
         menu.addItem(.separator())
         for item in [permission, pause] {
             item.target = self
             menu.addItem(item)
         }
-        menu.addItem(withTitle: "Avsluta Vider Follow", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: "Avsluta Voyager Follow", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         status.menu = menu
         if CommandLine.arguments.contains("--request") { request() }
         tick()
@@ -49,7 +49,7 @@ final class Follow: NSObject, NSApplicationDelegate {
     private func show(_ message: String) {
         guard info.title != message else { return }
         info.title = message
-        status.button?.toolTip = "Vider Follow · " + message
+        status.button?.toolTip = "Voyager Follow · " + message
         logger.notice("\(message, privacy: .public)")
     }
 
