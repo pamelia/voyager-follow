@@ -1,6 +1,8 @@
 import AppKit
 import OSLog
+import WindowPlacement
 
+@MainActor
 final class Follow: NSObject, NSApplicationDelegate {
     private let logger = Logger(subsystem: "local.voyagerfollow.app", category: "Status")
     private let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)

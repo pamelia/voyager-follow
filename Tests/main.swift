@@ -1,4 +1,6 @@
 import CoreGraphics
+import WindowPlacement
+
 let right = CGRect(x: 0, y: 0, width: 2560, height: 1440)
 let left = CGRect(x: -2560, y: 152, width: 2560, height: 1440)
 let screens = [right, left]

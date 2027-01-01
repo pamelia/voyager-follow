@@ -1,6 +1,9 @@
 import AppKit
-import ApplicationServices
+// The SDK declares the read-only prompt key as a mutable C global.
+@preconcurrency import ApplicationServices
+import WindowPlacement
 
+@MainActor
 enum Keymapp {
     static let bundleID = "io.zsa.keymapp"
 

@@ -6,6 +6,8 @@ Voyager Follow moves the ZSA Keymapp overlay to the display containing most of t
 
 Use macOS 27.3 or later with the macOS 27.3 SDK and Swift command line tools. No third-party dependencies are required.
 
+Open the folder containing `Package.swift` in Zed so its Swift language server can index the app and placement checks together. Use `make` to build and sign the macOS app and `make test` to run the checks without Xcode.
+
 1. In Keymapp, connect your Voyager, enable **Overlay**, and finish manual positioning with **Done**.
 2. Run `make test` and `make`.
 3. Run `make run`. Click the keyboard icon in the menu bar and choose **Begär åtkomst till Keymapp…**. Grant control of Keymapp only. If macOS does not prompt, use **System Settings → Privacy & Security → System & App Protection Override**, add the built app, and use **Choose Apps** to select only Keymapp. Avoid the unrestricted override.
