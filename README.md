@@ -1,24 +1,59 @@
 # Voyager Follow
 
-Voyager Follow moves the ZSA Keymapp overlay to the display containing most of the front window. It keeps the offset you chose in Keymapp, including when one display sits lower than the other. It leaves the main Keymapp window alone.
+Voyager Follow is a small macOS menu bar app that keeps [Keymapp’s keyboard overlay](https://blog.zsa.io/keymapp-overlay/) on the display where you’re typing. Place it once in Keymapp, then switch windows or move one to another screen. The overlay follows.
 
-## Try it locally
+![Illustrated demo of the keyboard overlay following focus from a code editor on the left display to Notes on the right and back](docs/voyager-follow.gif)
 
-Use macOS 27.3 or later with the macOS 27.3 SDK and Swift command line tools. No third-party dependencies are required.
+*Illustrated demo. The mint outline marks the active display. The overlay keeps its position even when the screens sit at different heights.*
 
-Open the folder containing `Package.swift` in Zed so its Swift language server can index the app and placement checks together. Use `make` to build and sign the macOS app and `make test` to run the checks without Xcode.
+## Try it
 
-1. In Keymapp, connect your Voyager, enable **Overlay**, and finish manual positioning with **Done**.
-2. Run `make test` and `make`.
-3. Run `make run`. Click the keyboard icon in the menu bar and choose **Begär åtkomst till Keymapp…**. Grant control of Keymapp only. If macOS does not prompt, use **System Settings → Privacy & Security → System & App Protection Override**, add the built app, and use **Choose Apps** to select only Keymapp. Avoid the unrestricted override.
-4. Switch to a normal app window on the other display. Move it back with Rectangle. The overlay should follow each change. Hide the overlay in Keymapp to check that it stays hidden.
+You’ll need two or more displays, [Keymapp](https://www.zsa.io/keymapp), macOS 27.3 or later, and Swift 6 command line tools with the macOS 27.3 SDK or later. There are no third-party dependencies.
 
-Choose **Pausa** to move the overlay by hand, **Fortsätt** to resume or **Avsluta Voyager Follow** to quit. Closing Voyager Follow leaves Keymapp running. The app does not set up launch at login. To remove it, quit, revoke its access in System Settings and delete the app from `build/`.
+```sh
+git clone https://github.com/pamelia/voyager-follow.git
+cd voyager-follow
+make test
+make
+```
+
+1. In Keymapp, connect your Voyager, turn on **Overlay**, place the keyboard where you want it, and click **Done**.
+2. Open `build/Voyager Follow.app` in Finder or run `make run`. For everyday use, copy the app to `~/Applications` first and open that copy.
+3. Click the keyboard icon in the menu bar and choose **Begär åtkomst till Keymapp…** (Request access to Keymapp). In macOS, use **Choose Apps** and select **Keymapp only**. If no prompt appears, see [Permissions](#permissions).
+4. Focus a window on the other display. The overlay should follow within a moment. Try moving the same window back with a keyboard shortcut.
+
+The menu is in Swedish. Choose **Pausa** to pause while you reposition the overlay in Keymapp, **Fortsätt** to resume, or **Avsluta Voyager Follow** to quit. Keymapp keeps running. If you hide the overlay, it stays hidden.
+
+To start automatically, add the copy you use to **System Settings → General → Login Items & Extensions → Open at Login**.
+
+## Permissions
+
+If you need to grant access manually, open **System Settings → Privacy & Security → System & App Protection Override**. Click **+**, add the copy of **Voyager Follow** you run, then use **Choose Apps** to select **Keymapp**. You can choose **Always** to keep that grant. An unrestricted override is unnecessary.
+
+The permission covers all of Keymapp. Voyager Follow requests control only of `io.zsa.keymapp` and changes only the overlay’s position. It reads window metadata, takes no screenshots, reads no keystrokes, and makes no network requests. Logs contain status changes and move confirmations.
+
+The build uses an ad hoc signature. macOS may ask for permission again after a rebuild. To uninstall, quit Voyager Follow, remove its login item if present, revoke access in System Settings, and delete the app.
 
 ## How it works
 
-The app checks window geometry roughly every 300 ms. It uses the frontmost regular application's first normal window as a focus approximation. It skips movement during a mouse drag, on a tie between displays, and when Keymapp is frontmost. A hidden overlay stays hidden. Keymapp 2.2.3 has a landscape overlay at WindowServer layer 25. The app requires one such window and one matching movable Accessibility window with the same position and size. Other versions of Keymapp may differ.
+Every 300 ms or so, Voyager Follow uses the frontmost app’s first normal window as an estimate of keyboard focus. The [placement code](Sources/WindowPlacement/Placement.swift) picks the display containing the largest part of that window. It preserves the overlay’s offset from the display’s top-left corner, adjusting it if needed to fit a smaller screen.
 
-The only requested control target is `io.zsa.keymapp`. The app uses window metadata without capturing screenshots or reading keyboard input. It makes no network requests and logs only status changes and move confirmations. Signing is ad hoc for local use. Rebuilding may require macOS to approve the new binary again.
+The overlay stays put during a drag, when two displays tie, when Keymapp is frontmost, or when the overlay won’t fit. Moving the pointer alone does nothing.
 
-Run `"build/Voyager Follow.app/Contents/MacOS/VoyagerFollow" --dry-run` to check detection without prompting or moving anything. The permission result can differ under a terminal launcher. To ask for the scoped permission at startup, launch with `open "build/Voyager Follow.app" --args --request`.
+[Overlay detection](Sources/Keymapp.swift) was tested with Keymapp 2.2.3. It looks for a single landscape window on WindowServer layer 25 and a single movable Accessibility window with matching bounds. If the match is ambiguous, it skips the move. A future Keymapp update could change how the overlay is identified.
+
+### Diagnostics
+
+With the overlay visible and another app in front, check detection and access without prompting or moving anything.
+
+```sh
+"build/Voyager Follow.app/Contents/MacOS/VoyagerFollow" --dry-run
+```
+
+Permissions can differ when launching from a terminal. To request access when starting the build, run `open "build/Voyager Follow.app" --args --request`.
+
+For development in Zed, open the folder containing `Package.swift` so the Swift language server can index the app and tests together. Run `make test` to check placement and overlay detection.
+
+## License
+
+[MIT](LICENSE) © 2027 Marcus Pamelia. Voyager Follow is an independent project unaffiliated with ZSA.
